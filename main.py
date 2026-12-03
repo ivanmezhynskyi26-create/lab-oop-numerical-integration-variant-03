@@ -15,37 +15,39 @@ def target_function(x):
 
 def test_function(x):
     """Функція звірки з методичкою"""
-    if abs(x)<1e-10:
+    if abs(x)<1e-8:  # Розкриття невизначеності 0/0 при x -> 0 
         return -0.5
     return (math.cos(x)-1)/x**2
 
 def main():
     """Точка входу програми."""
-    bounds={"a":0, "b":1}
-    integratorz=[RectangleIntegrator.from_dict(target_function, bounds),
-                TrapezoidIntegrator.from_dict(target_function, bounds),
-                 SimpsonIntegrator.from_dict(target_function, bounds)]
-    for eps in (0.0002, 0.00002):
+    params={"a":0, "b":1, "n_max": 8}  # Межі інтегрування та ліміт розбиттів 
+    # Створення екземплярів інтеграторів
+    integratorz=[RectangleIntegrator.from_dict(target_function, params),
+                 TrapezoidIntegrator.from_dict(target_function, params),
+                 SimpsonIntegrator.from_dict(target_function, params)]
+    for eps in (0.0002, 0.00002):  # Перебір заданих рівнів точності
         print(f"Точність = {eps} \n")
         for integrator in integratorz:
-            print(integrator)
-            res, n_min, err=integrator.adaptive_integrate(eps=eps)
+            print(integrator)  # Вивід опису поточного інтегратора  
+            res, n_min, err=integrator.adaptive_integrate(eps=eps)  # Адаптивний розрахунок 
             print(f"Уточнений результат: {res:.7f} (n_min = {n_min}, похибка ≈ {err:.2e})\n")
 
 if __name__ == "__main__":
-    main()
+    main()  # Запуск розрахунку для індивідуального варіанта 
 
 def test():
-    bounds={"a":0, "b":1}
-    integratorz=[RectangleIntegrator.from_dict(test_function, bounds),
-                TrapezoidIntegrator.from_dict(test_function, bounds),
-                SimpsonIntegrator.from_dict(test_function, bounds)]
+    params={"a":0, "b":1, "n_max": 8}  # Межі інтегрування та ліміт розбиттів 
+    # Створення екземплярів інтеграторів
+    integratorz=[RectangleIntegrator.from_dict(test_function, params),
+                 TrapezoidIntegrator.from_dict(test_function, params),
+                 SimpsonIntegrator.from_dict(test_function, params)]
     print(f"{'-'*70}\n{'Інтегрування тестової функції':>50}\n{'-'*70}\n")
-    for eps in (0.0002, 0.00002):
+    for eps in (0.0002, 0.00002):  # Перебір заданих рівнів точності 
         print(f"Точність = {eps} \n")
         for integrator in integratorz:
-            print(integrator)
-            res, n_min, err=integrator.adaptive_integrate(eps=eps)
+            print(integrator)  # Вивід опису поточного інтегратора 
+            res, n_min, err=integrator.adaptive_integrate(eps=eps)  # Адаптивний розрахунок
             print(f"Уточнений результат: {res:.7f} (n_min = {n_min}, похибка ≈ {err:.2e})\n")
 
 run_test=True
